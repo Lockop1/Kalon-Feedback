@@ -6,6 +6,7 @@ One page that shows the four Kalon goddess packs and asks people which two shoul
 
 - `index.html`: the whole page (markup, styles, script).
 - `packs/`: each sleeve front as two SVGs, a base layer (board and coloured ink) and a foil layer (used as a mask for the gold shimmer).
+- `preview.jpg`: the image shown when the link is shared (set in the `og:image` tag, which uses the live address).
 - `fonts/`: Cinzel and Jost, self-hosted (both under the SIL Open Font License).
 
 ## Google Form connection

@@ -6,6 +6,16 @@
 <title>Kalon: pick the first two packs</title>
 <meta name="description" content="Kalon is a new gum brand where every pack is a Greek goddess. Pick the two packs that should launch first.">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kalon">
+<meta property="og:title" content="Kalon: which two goddesses launch first?">
+<meta property="og:description" content="A new gum brand where every pack is a Greek goddess. Pick the two you would reach for.">
+<meta property="og:url" content="https://lockop1.github.io/Kalon-Feedback/">
+<meta property="og:image" content="https://lockop1.github.io/Kalon-Feedback/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The four Kalon gum packs: Aphrodite, Artemis, Athena and Persephone.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315103A'/%3E%3Cpath d='M10 7v18M10 16l11-9M13.5 13.5 22 25' fill='none' stroke='%23D9B45A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -238,6 +248,12 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
   </div>
 
   <div class="text-q">
+    <label class="q-label" for="name">Your first name</label>
+    <p class="hint">Optional.</p>
+    <input type="text" id="name" name="name" autocomplete="given-name" maxlength="60">
+  </div>
+
+  <div class="text-q">
     <label class="q-label" for="email">Want first pick of the founding packs?</label>
     <p class="hint">Leave your email and you will hear when Kalon launches. It is used for nothing else.</p>
     <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="200">
@@ -265,7 +281,7 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
      Set formAction to "" to run the page in preview mode (nothing is saved). */
   const CONFIG = {
     formAction: "https://docs.google.com/forms/d/e/1FAIpQLSdUHq41GtI3V1TsrcYvWtY8WoG7vXVmZGZ88JK9oQisaxZtIQ/formResponse",
-    entries: { picks: "entry.1246558799", price: "entry.1956813991", where: "entry.1734715235", flavor: "entry.862442349", comments: "entry.1250437765", email: "entry.634820037" }
+    entries: { picks: "entry.1246558799", price: "entry.1956813991", where: "entry.1734715235", flavor: "entry.862442349", comments: "entry.1250437765", email: "entry.634820037", name: "entry.913379317" }
   };
   const MAX = 2;
   const $ = (s, r = document) => r.querySelector(s);
@@ -365,6 +381,8 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
     const comments = (data.get("comments") || "").trim();
     if (comments) body.append(E.comments, comments);
     if (email) body.append(E.email, email);
+    const name = (data.get("name") || "").trim();
+    if (name) body.append(E.name, name);
 
     sendBtn.disabled = true;
     say("Sending…", true);
