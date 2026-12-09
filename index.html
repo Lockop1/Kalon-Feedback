@@ -89,6 +89,9 @@ button,input,textarea{font:inherit;color:inherit}
 fieldset{border:0;padding:0;margin:44px 0 0}
 legend,.q-label{font:500 20px/1.3 var(--display);padding:0;display:block}
 .hint{font-size:15px;color:var(--ink-soft);margin-top:4px}
+.req{color:#3a1d7a;font:500 1.1em/1 var(--body);margin-left:5px}
+.questions > .lede .req{margin:0 4px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .chips label{position:relative;cursor:pointer}
 .chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -96,9 +99,9 @@ legend,.q-label{font:500 20px/1.3 var(--display);padding:0;display:block}
 .chips input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
 .chips input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
 .text-q{margin-top:44px}
-textarea,input[type=email]{display:block;width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
+textarea,input[type=email],input[type=text]{display:block;width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
 textarea{min-height:110px;resize:vertical}
-textarea:focus,input[type=email]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+textarea:focus,input[type=email]:focus,input[type=text]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .send{margin-top:44px;display:grid;gap:14px;justify-items:start}
 .send button{min-height:56px;padding:0 34px;border:0;border-radius:99px;cursor:pointer;font-weight:500;font-size:18px;color:#231803;
   background:var(--foil);background-size:200% 100%;background-position:40% 50%;transition:background-position .9s ease}
@@ -191,10 +194,10 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
 
 <form class="questions" id="questions" novalidate>
   <h2>A few quick questions</h2>
-  <p class="lede">Only the price question is required.</p>
+  <p class="lede"><span class="req" aria-hidden="true">*</span>Required</p>
 
   <fieldset>
-    <legend>What would you pay for one pack of 12 pieces?</legend>
+    <legend>What would you pay for one pack of 12 pieces?<span class="req" aria-hidden="true">*</span><span class="sr"> (required)</span></legend>
     <div class="chips">
       <label><input type="radio" name="price" value="Under $2"><span>Under $2</span></label>
       <label><input type="radio" name="price" value="$2 to $2.99"><span>$2 to $2.99</span></label>
@@ -208,13 +211,16 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
     <legend>Where would you expect to buy it?</legend>
     <p class="hint">Pick as many as fit.</p>
     <div class="chips">
+      <label><input type="checkbox" name="where" value="Beauty store"><span>Beauty store</span></label>
       <label><input type="checkbox" name="where" value="Gas station or convenience store"><span>Gas station or convenience store</span></label>
       <label><input type="checkbox" name="where" value="Grocery store"><span>Grocery store</span></label>
       <label><input type="checkbox" name="where" value="Campus store"><span>Campus store</span></label>
       <label><input type="checkbox" name="where" value="Online"><span>Online</span></label>
-      <label><input type="checkbox" name="where" value="From someone in person"><span>From someone in person</span></label>
       <label><input type="checkbox" name="where" value="Gift or specialty shop"><span>Gift or specialty shop</span></label>
+      <label><input type="checkbox" name="where" value="__other_option__" id="where-other-box"><span>Other</span></label>
     </div>
+    <label class="sr" for="where-other">Where else would you expect to buy it?</label>
+    <input type="text" id="where-other" name="where_other" placeholder="Where else?" maxlength="100" hidden>
   </fieldset>
 
   <fieldset>
@@ -325,6 +331,12 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
     light();
   }
 
+  const otherBox = $("#where-other-box"), otherText = $("#where-other");
+  otherBox.addEventListener("change", () => {
+    otherText.hidden = !otherBox.checked;
+    if (otherBox.checked) otherText.focus();
+  });
+
   const say = (text, info) => { status.textContent = text; status.classList.toggle("info", !!info); };
 
   form.addEventListener("submit", async e => {
@@ -348,6 +360,7 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
     picks.forEach(v => body.append(E.picks, v));
     body.append(E.price, data.get("price"));
     data.getAll("where").forEach(v => body.append(E.where, v));
+    if (otherBox.checked) body.append(E.where + ".other_option_response", (data.get("where_other") || "").trim() || "Other");
     if (data.get("flavor")) body.append(E.flavor, data.get("flavor"));
     const comments = (data.get("comments") || "").trim();
     if (comments) body.append(E.comments, comments);
