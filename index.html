@@ -255,10 +255,11 @@ footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-s
 
 <script>
 {
-  /* Google Form connection. Leave formAction empty to run the page in preview mode (nothing is saved). */
+  /* Google Form connection (form: Kalon Feedback). Answers land in the FEEDBACK tab of the Kalon Business Tracker.
+     Set formAction to "" to run the page in preview mode (nothing is saved). */
   const CONFIG = {
-    formAction: "",
-    entries: { picks: "", price: "", where: "", flavor: "", comments: "", email: "" }
+    formAction: "https://docs.google.com/forms/d/e/1FAIpQLSdUHq41GtI3V1TsrcYvWtY8WoG7vXVmZGZ88JK9oQisaxZtIQ/formResponse",
+    entries: { picks: "entry.1246558799", price: "entry.1956813991", where: "entry.1734715235", flavor: "entry.862442349", comments: "entry.1250437765", email: "entry.634820037" }
   };
   const MAX = 2;
   const $ = (s, r = document) => r.querySelector(s);
