@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalon: pick the first two packs</title>
+<meta name="description" content="Kalon is a new gum brand where every pack is a Greek goddess. Pick the two packs that should launch first.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315103A'/%3E%3Cpath d='M10 7v18M10 16l11-9M13.5 13.5 22 25' fill='none' stroke='%23D9B45A' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cinzel";font-weight:500;font-display:swap;src:url(fonts/cinzel-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --board:#ffffff;
+  --ink:#1b1730;
+  --ink-soft:#5d5872;
+  --line:#d9d6e2;
+  --gold:#c39a3b;
+  --foil:linear-gradient(100deg,#8a6820 0%,#b48c2d 26%,#cda64a 43%,#f1dfa2 50%,#cda64a 57%,#b48c2d 74%,#8a6820 100%);
+  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  --body:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--board);color:var(--ink);font:400 17px/1.55 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,legend{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.field :focus-visible,.tally :focus-visible{outline-color:#fff}
+
+/* Intro: the white board of the sleeve, brand in foil */
+.intro{padding:clamp(36px,7vw,84px) max(6vw,22px) clamp(34px,5vw,60px);text-align:center}
+.wordmark{font:600 clamp(34px,9vw,60px)/1 var(--display);letter-spacing:.32em;margin-right:-.32em;
+  background:var(--foil);background-size:200% 100%;background-position:30% 50%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:catch-light 2.6s cubic-bezier(.2,.6,.2,1) 1}
+@keyframes catch-light{from{background-position:100% 50%}to{background-position:30% 50%}}
+.intro h1{font-size:clamp(24px,5.2vw,40px);line-height:1.15;margin-top:clamp(26px,4.5vw,44px)}
+.intro .lede{max-width:34em;margin:16px auto 0;color:var(--ink-soft)}
+.intro .note{max-width:34em;margin:10px auto 0;font-size:15px;color:var(--ink-soft)}
+
+/* Packs: each goddess on a field of her own colour */
+.packs{display:grid;position:relative}
+.field{--pack-w:min(74vw,430px);background:var(--bg);color:var(--fg);
+  padding:clamp(44px,9vw,84px) 16px clamp(40px,8vw,72px);display:grid;justify-items:center;gap:26px;overflow:hidden}
+.pack{position:relative;display:block;width:var(--pack-w);aspect-ratio:104.775/60.325;padding:0;border:0;background:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.card{position:absolute;top:2.2%;bottom:2.2%;left:20%;width:78.4%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card svg{display:block;width:100%;height:100%}
+.sleeve{position:absolute;inset:0;filter:drop-shadow(0 10px 14px var(--shade)) drop-shadow(0 1px 2px var(--shade));transition:filter .55s}
+.sleeve img,.sleeve .foil{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sleeve .foil{display:none}
+@supports ((-webkit-mask-image:url("")) or (mask-image:url(""))){
+  .sleeve .foil{display:block;background:var(--foil);background-size:200% 100%;background-position:calc(var(--shine,40)*1%) 50%;
+    -webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat}
+}
+.pack[aria-pressed="true"]{transform:translateX(-9%)}
+.pack[aria-pressed="true"] .card{transform:translateX(24%)}
+.pack[aria-pressed="true"] .sleeve{filter:drop-shadow(0 18px 22px var(--shade)) drop-shadow(0 2px 3px var(--shade))}
+.cap{text-align:center;display:grid;gap:4px;justify-items:center}
+.cap h2{font-size:clamp(22px,4.6vw,28px);letter-spacing:.08em}
+.cap .epithet{opacity:.86}
+.state{margin-top:10px;font-size:15px;font-weight:500;padding:6px 16px;border-radius:99px;border:1px solid currentColor;opacity:.9}
+.pack[aria-pressed="true"] ~ .cap .state{background:var(--fg);color:var(--bg);border-color:var(--fg);opacity:1}
+
+.aphrodite{--bg:#eeb7bc;--fg:#4a1522;--shade:rgba(120,40,58,.38)}
+.artemis{--bg:#2a2168;--fg:#eceaff;--shade:rgba(6,4,28,.6)}
+.athena{--bg:#083f30;--fg:#e6f5ee;--shade:rgba(0,18,12,.6)}
+.persephone{--bg:#5d0911;--fg:#ffe9e6;--shade:rgba(30,0,4,.6)}
+
+.tally{position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;padding:0 12px 14px;margin-top:-74px;pointer-events:none}
+.tally-inner{pointer-events:auto;display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 8px 8px 22px;border-radius:99px;
+  background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tally-count{font-weight:500;white-space:nowrap}
+.tally-msg{font-size:15px;opacity:.8}
+.tally a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--foil);background-size:200% 100%;background-position:40% 50%;
+  color:#231803;font-weight:500;text-decoration:none;white-space:nowrap}
+.tally a[hidden]{display:none}
+.tally-inner:not(.done){padding-right:22px}
+
+/* Questions */
+.questions{max-width:680px;margin:0 auto;padding:clamp(48px,8vw,88px) max(6vw,22px) 40px}
+.questions > h2{font-size:clamp(24px,5vw,34px);line-height:1.15}
+.questions > .lede{color:var(--ink-soft);margin-top:10px}
+fieldset{border:0;padding:0;margin:44px 0 0}
+legend,.q-label{font:500 20px/1.3 var(--display);padding:0;display:block}
+.hint{font-size:15px;color:var(--ink-soft);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:#fff;transition:background .15s,color .15s,border-color .15s}
+.chips input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+.text-q{margin-top:44px}
+textarea,input[type=email]{display:block;width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input[type=email]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.send{margin-top:44px;display:grid;gap:14px;justify-items:start}
+.send button{min-height:56px;padding:0 34px;border:0;border-radius:99px;cursor:pointer;font-weight:500;font-size:18px;color:#231803;
+  background:var(--foil);background-size:200% 100%;background-position:40% 50%;transition:background-position .9s ease}
+.send button:hover{background-position:62% 50%}
+.send button[disabled]{opacity:.6;cursor:default}
+.status{font-size:16px;color:#8c1220;font-weight:500}
+.status:empty{display:none}
+.status.info{color:var(--ink-soft)}
+
+.thanks{max-width:680px;margin:0 auto;padding:clamp(56px,10vw,110px) max(6vw,22px);text-align:center}
+.thanks h2{font-size:clamp(26px,6vw,40px)}
+.thanks p{margin-top:14px;color:var(--ink-soft)}
+.thanks .picked{margin-top:26px;font:500 20px/1.3 var(--display);color:var(--ink);letter-spacing:.06em}
+footer{padding:26px 22px 44px;text-align:center;font-size:14px;color:var(--ink-soft)}
+[hidden]{display:none!important}
+
+@media (min-width:900px){
+  .packs{grid-template-columns:1fr 1fr}
+  .field{--pack-w:min(33vw,430px);padding-block:clamp(64px,7vw,100px)}
+  .tally{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gum-card" viewBox="0 0 82 57.7" preserveAspectRatio="none">
+    <rect x=".2" y=".2" width="81.6" height="57.3" rx="2.2" fill="#e3e1dc" stroke="#c9c6bf" stroke-width=".3"/>
+    <g fill="#fbfaf8" stroke="#bdb9b1" stroke-width=".3">
+      <rect x="4" y="6" width="10.4" height="20.4" rx="2.4"/><rect x="17" y="6" width="10.4" height="20.4" rx="2.4"/><rect x="30" y="6" width="10.4" height="20.4" rx="2.4"/><rect x="43" y="6" width="10.4" height="20.4" rx="2.4"/><rect x="56" y="6" width="10.4" height="20.4" rx="2.4"/><rect x="69" y="6" width="10.4" height="20.4" rx="2.4"/>
+      <rect x="4" y="31.3" width="10.4" height="20.4" rx="2.4"/><rect x="17" y="31.3" width="10.4" height="20.4" rx="2.4"/><rect x="30" y="31.3" width="10.4" height="20.4" rx="2.4"/><rect x="43" y="31.3" width="10.4" height="20.4" rx="2.4"/><rect x="56" y="31.3" width="10.4" height="20.4" rx="2.4"/><rect x="69" y="31.3" width="10.4" height="20.4" rx="2.4"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="intro">
+  <p class="wordmark">KALON</p>
+  <h1>Four goddesses. Two launch first.</h1>
+  <p class="lede">Kalon is a new gum brand, and every pack is a Greek goddess. Tap the two packs you would pick up. It takes about a minute.</p>
+  <p class="note">The flavor names on the packs are not final, so go by the look.</p>
+</header>
+
+<main>
+<section class="packs" aria-label="The four packs">
+
+  <article class="field aphrodite">
+    <button class="pack" type="button" aria-pressed="false" data-name="Aphrodite" aria-label="Aphrodite pack">
+      <span class="card"><svg aria-hidden="true"><use href="#gum-card"/></svg></span>
+      <span class="sleeve"><img src="packs/aphrodite-base.svg" alt=""><img src="packs/aphrodite-foil.svg" alt="Aphrodite pack: white sleeve, pink band, gold rose and dove"><span class="foil" style="--mask:url(packs/aphrodite-foil.svg)"></span></span>
+    </button>
+    <div class="cap"><h2>Aphrodite</h2><p class="epithet">Goddess of love</p><p class="state" aria-live="polite">Tap the pack to pick it</p></div>
+  </article>
+
+  <article class="field artemis">
+    <button class="pack" type="button" aria-pressed="false" data-name="Artemis" aria-label="Artemis pack">
+      <span class="card"><svg aria-hidden="true"><use href="#gum-card"/></svg></span>
+      <span class="sleeve"><img src="packs/artemis-base.svg" alt=""><img src="packs/artemis-foil.svg" alt="Artemis pack: white sleeve, navy band, gold bow, arrow and crescent moon" loading="lazy"><span class="foil" style="--mask:url(packs/artemis-foil.svg)"></span></span>
+    </button>
+    <div class="cap"><h2>Artemis</h2><p class="epithet">Goddess of the hunt and the moon</p><p class="state" aria-live="polite">Tap the pack to pick it</p></div>
+  </article>
+
+  <article class="field athena">
+    <button class="pack" type="button" aria-pressed="false" data-name="Athena" aria-label="Athena pack">
+      <span class="card"><svg aria-hidden="true"><use href="#gum-card"/></svg></span>
+      <span class="sleeve"><img src="packs/athena-base.svg" alt=""><img src="packs/athena-foil.svg" alt="Athena pack: white sleeve, emerald band, gold owl on an olive branch" loading="lazy"><span class="foil" style="--mask:url(packs/athena-foil.svg)"></span></span>
+    </button>
+    <div class="cap"><h2>Athena</h2><p class="epithet">Goddess of wisdom</p><p class="state" aria-live="polite">Tap the pack to pick it</p></div>
+  </article>
+
+  <article class="field persephone">
+    <button class="pack" type="button" aria-pressed="false" data-name="Persephone" aria-label="Persephone pack">
+      <span class="card"><svg aria-hidden="true"><use href="#gum-card"/></svg></span>
+      <span class="sleeve"><img src="packs/persephone-base.svg" alt=""><img src="packs/persephone-foil.svg" alt="Persephone pack: white sleeve, deep red band, gold pomegranate and blossoms" loading="lazy"><span class="foil" style="--mask:url(packs/persephone-foil.svg)"></span></span>
+    </button>
+    <div class="cap"><h2>Persephone</h2><p class="epithet">Queen of the underworld</p><p class="state" aria-live="polite">Tap the pack to pick it</p></div>
+  </article>
+
+  <div class="tally">
+    <div class="tally-inner">
+      <span class="tally-count" id="tally-count">0 of 2 picked</span>
+      <span class="tally-msg" id="tally-msg" hidden></span>
+      <a href="#questions" id="tally-next" hidden>Continue</a>
+    </div>
+  </div>
+</section>
+
+<form class="questions" id="questions" novalidate>
+  <h2>A few quick questions</h2>
+  <p class="lede">Only the price question is required.</p>
+
+  <fieldset>
+    <legend>What would you pay for one pack of 12 pieces?</legend>
+    <div class="chips">
+      <label><input type="radio" name="price" value="Under $2"><span>Under $2</span></label>
+      <label><input type="radio" name="price" value="$2 to $2.99"><span>$2 to $2.99</span></label>
+      <label><input type="radio" name="price" value="$3 to $3.99"><span>$3 to $3.99</span></label>
+      <label><input type="radio" name="price" value="$4 to $4.99"><span>$4 to $4.99</span></label>
+      <label><input type="radio" name="price" value="$5 or more"><span>$5 or more</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Where would you expect to buy it?</legend>
+    <p class="hint">Pick as many as fit.</p>
+    <div class="chips">
+      <label><input type="checkbox" name="where" value="Gas station or convenience store"><span>Gas station or convenience store</span></label>
+      <label><input type="checkbox" name="where" value="Grocery store"><span>Grocery store</span></label>
+      <label><input type="checkbox" name="where" value="Campus store"><span>Campus store</span></label>
+      <label><input type="checkbox" name="where" value="Online"><span>Online</span></label>
+      <label><input type="checkbox" name="where" value="From someone in person"><span>From someone in person</span></label>
+      <label><input type="checkbox" name="where" value="Gift or specialty shop"><span>Gift or specialty shop</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Peppermint or spearmint?</legend>
+    <div class="chips">
+      <label><input type="radio" name="flavor" value="Peppermint"><span>Peppermint</span></label>
+      <label><input type="radio" name="flavor" value="Spearmint"><span>Spearmint</span></label>
+      <label><input type="radio" name="flavor" value="No preference"><span>No preference</span></label>
+    </div>
+  </fieldset>
+
+  <div class="text-q">
+    <label class="q-label" for="comments">Anything you love or don't like about the designs?</label>
+    <textarea id="comments" name="comments" maxlength="1000"></textarea>
+  </div>
+
+  <div class="text-q">
+    <label class="q-label" for="email">Want first pick of the founding packs?</label>
+    <p class="hint">Leave your email and you will hear when Kalon launches. It is used for nothing else.</p>
+    <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="200">
+  </div>
+
+  <div class="send">
+    <button type="submit" id="send">Send my answers</button>
+    <p class="status" id="status" role="alert"></p>
+  </div>
+</form>
+
+<section class="thanks" id="thanks" hidden tabindex="-1">
+  <p class="wordmark" aria-hidden="true">KALON</p>
+  <h2 style="margin-top:28px">Answers sent. Thank you.</h2>
+  <p>Your picks help decide which two goddesses launch first.</p>
+  <p class="picked" id="picked"></p>
+</section>
+</main>
+
+<footer>Kalon. Premium gum, in development.</footer>
+
+<script>
+{
+  /* Google Form connection. Leave formAction empty to run the page in preview mode (nothing is saved). */
+  const CONFIG = {
+    formAction: "",
+    entries: { picks: "", price: "", where: "", flavor: "", comments: "", email: "" }
+  };
+  const MAX = 2;
+  const $ = (s, r = document) => r.querySelector(s);
+  const packs = [...document.querySelectorAll(".pack")];
+  const count = $("#tally-count"), msg = $("#tally-msg"), next = $("#tally-next");
+  const status = $("#status"), form = $("#questions"), sendBtn = $("#send");
+  const picked = () => packs.filter(p => p.getAttribute("aria-pressed") === "true");
+
+  const refresh = () => {
+    const n = picked().length;
+    count.textContent = n + " of " + MAX + " picked";
+    next.hidden = n !== MAX;
+    next.parentElement.classList.toggle("done", n === MAX);
+    packs.forEach(p => {
+      const on = p.getAttribute("aria-pressed") === "true";
+      $(".state", p.parentElement).textContent = on ? "Picked. Tap again to put it back" : "Tap the pack to pick it";
+    });
+  };
+  let msgTimer;
+  packs.forEach(p => p.addEventListener("click", () => {
+    const on = p.getAttribute("aria-pressed") === "true";
+    msg.hidden = true;
+    if (!on && picked().length >= MAX) {
+      msg.textContent = "Two only. Put one back first.";
+      msg.hidden = false;
+      clearTimeout(msgTimer);
+      msgTimer = setTimeout(() => { msg.hidden = true; }, 2600);
+      return;
+    }
+    p.setAttribute("aria-pressed", on ? "false" : "true");
+    status.textContent = "";
+    refresh();
+  }));
+  refresh();
+
+  /* Foil catches the light as each pack moves through the screen, or under the pointer. */
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) {
+    let queued = false;
+    const light = () => {
+      queued = false;
+      const vh = innerHeight;
+      packs.forEach(p => {
+        if (p.dataset.hover) return;
+        const r = p.getBoundingClientRect();
+        if (r.bottom < -40 || r.top > vh + 40) return;
+        const t = Math.min(1, Math.max(0, (r.top + r.height / 2) / vh));
+        $(".foil", p).style.setProperty("--shine", (100 - t * 100).toFixed(1));
+      });
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(light); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    packs.forEach(p => {
+      p.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        const r = p.getBoundingClientRect();
+        p.dataset.hover = "1";
+        $(".foil", p).style.setProperty("--shine", (100 - ((e.clientX - r.left) / r.width) * 100).toFixed(1));
+      });
+      p.addEventListener("pointerleave", () => { delete p.dataset.hover; ask(); });
+    });
+    light();
+  }
+
+  const say = (text, info) => { status.textContent = text; status.classList.toggle("info", !!info); };
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const picks = picked().map(p => p.dataset.name);
+    const data = new FormData(form);
+    if (picks.length !== MAX) {
+      say("Pick two packs first. You have picked " + picks.length + ".");
+      $(".packs").scrollIntoView({ block: "start" });
+      return;
+    }
+    if (!data.get("price")) { say("Choose a price before sending."); return; }
+    const email = (data.get("email") || "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("That email address looks incomplete. Fix it or clear the box."); return; }
+
+    if (!CONFIG.formAction) {
+      say("Preview mode: this page is not connected yet, so nothing was saved.", true);
+      return;
+    }
+    const E = CONFIG.entries, body = new URLSearchParams();
+    picks.forEach(v => body.append(E.picks, v));
+    body.append(E.price, data.get("price"));
+    data.getAll("where").forEach(v => body.append(E.where, v));
+    if (data.get("flavor")) body.append(E.flavor, data.get("flavor"));
+    const comments = (data.get("comments") || "").trim();
+    if (comments) body.append(E.comments, comments);
+    if (email) body.append(E.email, email);
+
+    sendBtn.disabled = true;
+    say("Sending…", true);
+    try {
+      await fetch(CONFIG.formAction, { method: "POST", mode: "no-cors", body });
+      form.hidden = true;
+      $(".packs").hidden = true;
+      $(".intro").hidden = true;
+      $("#picked").textContent = picks.join(" and ");
+      const done = $("#thanks");
+      done.hidden = false;
+      scrollTo(0, 0);
+      done.focus({ preventScroll: true });
+    } catch (err) {
+      sendBtn.disabled = false;
+      say("Could not send. Check your connection and try again.");
+    }
+  });
+}
+</script>
+</body>
+</html>
